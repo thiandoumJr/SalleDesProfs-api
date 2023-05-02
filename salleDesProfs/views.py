@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework import generics
-from .models import Professor
-from .serializers import ProfessorSerializer ,CoursSerializer
+from .models import Professor , Classe ,Cours ,Ecole
+from .serializers import ProfessorSerializer ,CoursSerializer ,ClasseSerializer , EcoleSerializer
 from rest_framework import generics, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -10,6 +10,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
+from django.http import Http404
+
 
 
 class ProfessorListCreateView(generics.ListCreateAPIView):
@@ -17,9 +19,14 @@ class ProfessorListCreateView(generics.ListCreateAPIView):
     serializer_class = ProfessorSerializer
 
 
+
 class ProfessorRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Professor.objects.all()
     serializer_class = ProfessorSerializer
+
+    def put(self, request, *args, **kwargs):
+        kwargs['partial'] = True
+        return self.update(request, *args, **kwargs)
 
 @api_view(['GET', 'POST'])
 def professor_list(request):
@@ -57,13 +64,135 @@ def professor_detail(request, pk):
         professor.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
   
+
+class CoursListCreateView(generics.ListCreateAPIView):
+    queryset = Cours.objects.all()
+    serializer_class = CoursSerializer
+
+
+class CoursRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Cours.objects.all()
+    serializer_class = CoursSerializer
+
+
 class CoursCreateView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def post(self, request, *args, **kwargs):
+    def get(self, request, format=None):
+        cours = Cours.objects.all()
+        serializer = CoursSerializer(cours, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, format=None):
         serializer = CoursSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(professor=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def put(self, request, pk, format=None):
+        try:
+            cours = Cours.objects.get(pk=pk)
+        except Cours.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        serializer = CoursSerializer(cours, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk, format=None):
+        try:
+            cours = Cours.objects.get(pk=pk)
+        except Cours.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        cours.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ClasseCreateView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self, pk):
+        try:
+            return Classe.objects.get(pk=pk)
+        except Classe.DoesNotExist:
+            raise Http404
+
+    def get(self, request, pk=None, format=None):
+        if pk:
+            classe = self.get_object(pk)
+            serializer = ClasseSerializer(classe)
+            return Response(serializer.data)
+        else:
+            classes = Classe.objects.all()
+            serializer = ClasseSerializer(classes, many=True)
+            return Response(serializer.data)
+
+    def post(self, request, format=None):
+        serializer = ClasseSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def put(self, request, pk=None, format=None):
+        classe = self.get_object(pk)
+        serializer = ClasseSerializer(classe, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk=None, format=None):
+        classe = self.get_object(pk)
+        classe.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+# view concernant les ecoles
+class EcoleAPIView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self, pk):
+        try:
+            return Ecole.objects.get(pk=pk)
+        except Ecole.DoesNotExist:
+            raise Http404
+
+    def get(self, request, pk=None, format=None):
+        if pk:
+            ecole = self.get_object(pk)
+            serializer = EcoleSerializer(ecole)
+            return Response(serializer.data)
+        else:
+            ecoles = Ecole.objects.all()
+            serializer = EcoleSerializer(ecoles, many=True)
+            return Response(serializer.data)
+
+    def post(self, request, format=None):
+        data = request.data
+        enseignant_id = self.request.user.id
+        ecole_serializer = EcoleSerializer(data=data)
+        if ecole_serializer.is_valid():
+            ecole = ecole_serializer.save()
+            ecole.enseigner.add(enseignant_id)
+            serializer = EcoleSerializer(ecole)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(ecole_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def put(self, request, pk=None, format=None):
+        ecole = self.get_object(pk)
+        serializer = EcoleSerializer(ecole, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk=None, format=None):
+        ecole = self.get_object(pk)
+        ecole.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

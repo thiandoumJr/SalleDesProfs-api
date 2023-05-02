@@ -40,7 +40,7 @@ class Professor(AbstractBaseUser):
     last_name = models.CharField(max_length=100)
     email = models.EmailField(null=True, blank=True)
     username = models.CharField(max_length=15, unique=True)
-    address = models.OneToOneField(Address, on_delete=models.CASCADE)
+    address = models.OneToOneField(Address, on_delete=models.CASCADE, blank=True, null=True)
     is_active = models.BooleanField(default=True)
     is_admin = models.BooleanField(default=False)
     is_available = models.BooleanField(default=False)
@@ -50,11 +50,12 @@ class Professor(AbstractBaseUser):
     is_teacher_pro = models.BooleanField(default=False)
     parcours = models.CharField(max_length=100, blank=True, null=True, default=None)
     coordinates = models.OneToOneField(Coordinates, on_delete=models.CASCADE, null=True, blank=True)
+    enseigner = models.ManyToManyField('Ecole', related_name='professeurs', blank=True, verbose_name='Ecoles où le professeur enseigne')
 
     objects = ProfessorManager()
 
     USERNAME_FIELD = 'username'
-    REQUIRED_FIELDS = ['first_name', 'last_name', 'address']
+    REQUIRED_FIELDS = ['first_name', 'last_name']
 
     def __str__(self):
         return f'{self.first_name} {self.last_name}'
@@ -76,3 +77,21 @@ class Cours(models.Model):
     champsToutLesEnfants = models.BooleanField(default=False)
     plan = models.CharField(max_length=100)
     professor = models.ForeignKey('Professor', on_delete=models.CASCADE, related_name='cours', blank=True)
+    concernee = models.ManyToManyField('Classe', related_name='cours_concernes', blank=True)
+
+class Classe(models.Model):
+    nom = models.CharField(max_length=100)
+    rang = models.CharField(max_length=100)
+    aliases = models.CharField(max_length=100)
+    concernee = models.ManyToManyField(Cours, related_name='classes_concernees', blank=True)
+
+    def __str__(self):
+        return self.nom
+    
+class Ecole(models.Model):
+    nom = models.CharField(max_length=100)
+    aliases = models.CharField(max_length=100, blank=True)
+    enseigner = models.ManyToManyField(Professor, related_name='ecoles', blank=True)
+
+    def __str__(self):
+        return self.nom

@@ -15,9 +15,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from salleDesProfs.views import ProfessorListCreateView, ProfessorRetrieveUpdateDestroyView ,CoursCreateView
 from rest_framework.authtoken.views import obtain_auth_token
-
+from salleDesProfs.views import (
+    ClasseCreateView,
+    CoursCreateView,
+    ProfessorListCreateView,
+    ProfessorRetrieveUpdateDestroyView,
+    CoursListCreateView,
+    CoursRetrieveUpdateDestroyView,
+    EcoleAPIView
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls), 
@@ -26,5 +33,10 @@ urlpatterns = [
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
     path('api-token-auth/', obtain_auth_token, name='api_token_auth'),    
     path('cours/', CoursCreateView.as_view(), name='cours_create'),
+    path('classes/create/', ClasseCreateView.as_view(), name='classe_create'),
+    # path('cours/', CoursListCreateView.as_view(), name='cours_list_create'),
+    path('cours/<int:pk>/', CoursRetrieveUpdateDestroyView.as_view(), name='cours_retrieve_update_destroy'),
+    path('cours/create/', CoursCreateView.as_view(), name='cours_create'),
+    path('ecoles/', EcoleAPIView.as_view(), name='ecole_api'),
 
 ]
