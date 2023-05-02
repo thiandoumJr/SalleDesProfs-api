@@ -30,13 +30,13 @@ urlpatterns = [
     path('admin/', admin.site.urls), 
     path('professors/', ProfessorListCreateView.as_view(), name='professor_list_create'),
     path('professors/<int:pk>/', ProfessorRetrieveUpdateDestroyView.as_view(), name='professor_retrieve_update_destroy'),
-    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
-    path('api-token-auth/', obtain_auth_token, name='api_token_auth'),    
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')), 
+    path('api-token-auth/', obtain_auth_token, name='api_token_auth'),  #url pour obtenir un token   
     path('cours/', CoursCreateView.as_view(), name='cours_create'),
     path('classes/create/', ClasseCreateView.as_view(), name='classe_create'),
     # path('cours/', CoursListCreateView.as_view(), name='cours_list_create'),
     path('cours/<int:pk>/', CoursRetrieveUpdateDestroyView.as_view(), name='cours_retrieve_update_destroy'),
-    path('cours/create/', CoursCreateView.as_view(), name='cours_create'),
+    # path('cours/create/', CoursCreateView.as_view(), name='cours_create'),
     path('ecoles/', EcoleAPIView.as_view(), name='ecole_api'),
 
 ]
