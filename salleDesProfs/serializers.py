@@ -25,7 +25,7 @@ class ProfessorSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Professor
-        fields = ('id', 'first_name', 'last_name', 'email', 'username', 'address', 'cours', 'ecoles', 'password')
+        fields = ('id', 'first_name', 'last_name', 'email', 'username', 'address', 'cours', 'ecoles', 'password','parcours','is_available')
 
     def create(self, validated_data):
         address_data = validated_data.pop('address', None)
