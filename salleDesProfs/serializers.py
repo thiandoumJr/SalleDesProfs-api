@@ -7,10 +7,22 @@ class AddressSerializer(serializers.ModelSerializer):
         model = Address
         fields = ('region', 'ville', 'quartier')
         
+        
+class ClasseSerializer(serializers.ModelSerializer):
+    concernee = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
+
+    class Meta:
+        model = Classe
+        fields = '__all__'
+        
+        
 class CoursSerializer(serializers.ModelSerializer):
+    concernee = ClasseSerializer(many=True, read_only=True)
+
     class Meta:
         model = Cours
-        fields = ['id', 'mensualite', 'visibilite', 'champsToutLesEnfants', 'plan', 'professor']
+        fields = ['id','nom', 'mensualite', 'visibilite', 'champsToutLesEnfants', 'plan', 'professor', 'concernee']
+
 
 class EcoleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -77,14 +89,7 @@ class ProfessorSerializer(serializers.ModelSerializer):
 #         model = Cours
 #         fields = ['id', 'mensualite', 'visibilite', 'champsToutLesEnfants', 'plan', 'professor']
         
-class ClasseSerializer(serializers.ModelSerializer):
-    cours_concernes = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
 
-    class Meta:
-        model = Classe
-        fields = '__all__'
-        
-        
 # class EcoleSerializer(serializers.ModelSerializer):
 #     enseigner = serializers.ListField(child=serializers.IntegerField(), write_only=True)
 

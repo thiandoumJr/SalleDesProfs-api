@@ -96,9 +96,16 @@ class CoursCreateView(APIView):
     def post(self, request, format=None):
         serializer = CoursSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(professor=request.user)
+            classe_ids = request.data.get('classes_concernees')  # Récupérer les ID des classes concernées depuis la demande
+            new_cours = serializer.save(professor=request.user)
+
+            if classe_ids:
+                classes_concernees = Classe.objects.filter(pk__in=classe_ids)
+                new_cours.concernee.set(classes_concernees)  # Lier les classes concernées au nouveau cours
+
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
     def put(self, request, pk, format=None):
         try:

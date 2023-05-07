@@ -72,6 +72,7 @@ class Professor(AbstractBaseUser):
 
 
 class Cours(models.Model):
+    nom = models.CharField(max_length=50,null=True)
     mensualite = models.CharField(max_length=100)
     visibilite = models.BooleanField(default=True)
     champsToutLesEnfants = models.BooleanField(default=False)
@@ -80,13 +81,13 @@ class Cours(models.Model):
     concernee = models.ManyToManyField('Classe', related_name='cours_concernes', blank=True)
 
 class Classe(models.Model):
-    nom = models.CharField(max_length=100)
-    rang = models.CharField(max_length=100)
-    aliases = models.CharField(max_length=100)
+    classe = models.CharField(max_length=100)
+    rang = models.CharField(max_length=100,null=True)
+    aliases = models.CharField(max_length=100,null=True)
     concernee = models.ManyToManyField(Cours, related_name='classes_concernees', blank=True)
 
     def __str__(self):
-        return self.nom
+        return self.classe
     
 class Ecole(models.Model):
     nom = models.CharField(max_length=100)
